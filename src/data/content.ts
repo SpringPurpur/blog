@@ -17,13 +17,13 @@ export const profile = {
   facts: [
     { label: 'Degree', value: 'BSc Economic Informatics, ASE Bucharest (2023 to 2026)' },
     { label: 'Thesis', value: 'Corvus IDS, graded 10/10' },
-    { label: 'Location', value: '[City], open to remote or hybrid' }, // TODO
+    { label: 'Location', value: 'Bucharest' },
     { label: 'Languages', value: '[Native language], English (level)' }, // TODO
   ],
   links: {
-    github: 'https://github.com/', // TODO: your GitHub profile
+    github: 'https://github.com/SpringPurpur',
     linkedin: 'https://www.linkedin.com/in/vaceff-vlad-gabriel',
-    email: 'you@example.com', // TODO
+    email: 'vaceffv@gmail.com',
     cv: '', // e.g. '/cv.pdf' after putting the file in /public; button hides when empty
   },
 };
@@ -171,19 +171,80 @@ export const philosophy = {
 };
 
 /** Shown under the heading. */
-export const gradesNote = 'Per-subject grades coming soon.';
+export const gradesNote = '';
 
 export type Subject = { name: string; score: number }; // score out of 10
 export type Year = { label: string; subjects: Subject[] };
 
-/** Official overall grade for the whole degree. */
+/** Overall grade for the whole degree, as stated on your profile. */
 export const OVERALL_GRADE = 9.09;
 
-// TODO: add your real subjects as { name, score } per year. Score is /10; stars = score / 2.
+// Source: official transcript. Physical Education is pass/fail ("Admis"), so it is left out.
 export const grades: Year[] = [
   {
-    label: 'Thesis',
-    subjects: [{ name: 'Bachelor thesis: Corvus IDS', score: 10 }],
+    label: 'Year 1 · 2023/24',
+    subjects: [
+      { name: 'Economics', score: 9 },
+      { name: 'Algebra', score: 9 },
+      { name: 'Fundamentals of Statistics', score: 10 },
+      { name: 'Fundamentals of Operations Research', score: 10 },
+      { name: 'Fundamentals of Information Technology', score: 10 },
+      { name: 'Fundamentals of Computer Programming', score: 5 },
+      { name: 'English and Specialised Communication', score: 10 },
+      { name: 'Mathematical Analysis', score: 10 },
+      { name: 'Statistics', score: 10 },
+      { name: 'Algorithms and Programming Techniques', score: 8 },
+      { name: 'Operating Systems', score: 9 },
+      { name: 'Fundamentals of Economic Cybernetics', score: 10 },
+      { name: 'Marketing', score: 7 },
+      { name: 'Accounting', score: 10 },
+    ],
+  },
+  {
+    label: 'Year 2 · 2024/25',
+    subjects: [
+      { name: 'Object-Oriented Programming', score: 10 },
+      { name: 'Databases', score: 10 },
+      { name: 'Macroeconomic Statistics', score: 8 },
+      { name: 'Probability and Mathematical Statistics', score: 6 },
+      { name: 'Quantitative Microeconomics', score: 10 },
+      { name: 'Management', score: 8 },
+      { name: 'Finance', score: 10 },
+      { name: 'Windows Application Programming', score: 8 },
+      { name: 'Quantitative Macroeconomics', score: 10 },
+      { name: 'Evolutionary Programming and Genetic Algorithms', score: 10 },
+      { name: 'Data Structures', score: 8 },
+      { name: 'Multiparadigm Programming (Java)', score: 10 },
+      { name: 'Oracle DBMS', score: 10 },
+      { name: 'Specialty Internship', score: 10 },
+      { name: 'Risk Management in International Business', score: 10 },
+    ],
+  },
+  {
+    label: 'Year 3 · 2025/26',
+    subjects: [
+      { name: 'Econometrics', score: 10 },
+      { name: 'Information Systems Design', score: 9 },
+      { name: 'Mobile Devices and Applications', score: 8 },
+      { name: 'Multimedia', score: 8 },
+      { name: 'Software Development for Data Analysis', score: 8 },
+      { name: 'Web Technologies', score: 9 },
+      { name: 'Surveys and Statistical Polls', score: 10 },
+      { name: 'Sociology', score: 10 },
+      { name: 'Time Series', score: 9 },
+      { name: 'Computer Networks', score: 9 },
+      { name: 'Software Packages', score: 10 },
+      { name: 'Economic Information Systems', score: 9 },
+      { name: 'Software Quality and Testing', score: 9 },
+      { name: 'Business Law', score: 8 },
+    ],
+  },
+  {
+    label: 'Final exams · 2026',
+    subjects: [
+      { name: 'Fundamental and Specialty Knowledge Exam', score: 10 },
+      { name: 'Bachelor Thesis Defence (Corvus IDS)', score: 10 },
+    ],
   },
 ];
 
