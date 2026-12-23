@@ -1,0 +1,278 @@
+---
+import { scenarios } from '../data/content';
+---
+
+<section class="block" id="offer" aria-labelledby="offer-title">
+  <div class="container reveal">
+    <div class="section-head">
+      <h2 id="offer-title">What I can offer</h2>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Business situations">
+      {
+        scenarios.map((s, i) => (
+          <button
+            class="tab"
+            role="tab"
+            type="button"
+            id={`tab-${s.id}`}
+            aria-controls={`panel-${s.id}`}
+            aria-selected={i === 0}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {s.label}
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      scenarios.map((s, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0}>
+          <p class="mono-label">Situation</p>
+          <p class="situation">{s.situation}</p>
+
+          <div class="box-panel card">
+            <p class="mono-label head">Architecture · {s.file}</p>
+            <div class="scroll">
+              <div
+                class="arch"
+                role="img"
+                aria-label={`Architecture: ${s.architecture.map((c) => `${c.label}: ${c.nodes.map((n) => n.name).join(', ')}`).join('; ')}`}
+              >
+                {s.architecture.map((col, ci) => (
+                  <>
+                    {ci > 0 && <span class="arrow" aria-hidden="true" />}
+                    <div class="col">
+                      <span class="mono-label col-label">{col.label}</span>
+                      {col.nodes.map((n) => (
+                        <div class="node">
+                          <b>{n.name}</b>
+                          <span>{n.note}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="box-panel card pipeline">
+            <p class="mono-label head">Delivery pipeline</p>
+            <ol class="steps">
+              {s.pipeline.map((p, pi) => (
+                <li class:list={{ on: pi === 0 }}>
+                  <span class="num">{String(pi + 1).padStart(2, '0')}</span>
+                  <b>{p.step}</b>
+                  <span class="note">{p.detail}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <p class="mono-label bring-label">What I'd bring</p>
+          <ul class="bring">
+            {s.offer.map((o) => <li>{o}</li>)}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#offer [role=tab]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const select = (t: HTMLButtonElement) => {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+    t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+
+  // Current pipeline step advances every 1.6s (stays on step 1 under reduced motion)
+  let tick = 0;
+  if (!reduce.matches) {
+    setInterval(() => {
+      tick++;
+      document.querySelectorAll<HTMLElement>('#offer .panel:not([hidden]) .steps').forEach((ol) => {
+        const items = [...ol.children];
+        items.forEach((li, i) => li.classList.toggle('on', i === tick % items.length));
+      });
+    }, 1600);
+  }
+</script>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: var(--s5) 0;
+  }
+  .tab {
+    padding: var(--s2) var(--s4);
+    min-height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-btn);
+    background: transparent;
+    color: var(--text);
+    font: 600 14px/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .tab:hover {
+    border-color: var(--text);
+  }
+  /* Selected is filled with the text colour, so it never relies on hue */
+  .tab[aria-selected='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .situation {
+    font-size: clamp(18px, 2.6vw, 22px);
+    margin: var(--s2) 0 var(--s5);
+    max-width: 52ch;
+  }
+  .box-panel {
+    margin-bottom: var(--s4);
+    overflow: hidden;
+  }
+  .head {
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--line);
+    text-transform: none;
+    letter-spacing: 0.04em;
+  }
+  .scroll {
+    overflow-x: auto;
+    background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 16px 16px;
+  }
+  .arch {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: var(--s5) var(--s4);
+    min-width: max-content;
+  }
+  .col {
+    display: grid;
+    gap: var(--s3);
+    justify-items: stretch;
+    width: 164px;
+  }
+  .col-label {
+    text-align: center;
+    font-size: 11px;
+  }
+  .node {
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    padding: var(--s2) var(--s3);
+    display: grid;
+  }
+  .node b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .node span {
+    font: 400 12px var(--mono);
+    color: var(--muted);
+  }
+  .arrow {
+    flex: 1 0 44px;
+    height: 2px;
+    margin-top: var(--s5);
+    align-self: center;
+    position: relative;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 11px);
+    background-size: 11px 2px;
+    animation: flow 0.8s linear infinite;
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: -4px;
+    border: 5px solid transparent;
+    border-left: 8px solid var(--accent);
+    border-right: 0;
+  }
+  @keyframes flow {
+    to {
+      background-position: 11px 0;
+    }
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: var(--s4);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: var(--s3);
+  }
+  .steps li {
+    display: grid;
+    gap: 2px;
+    padding: var(--s3);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+  }
+  .steps li.on {
+    border: 2px solid var(--accent);
+    padding: calc(var(--s3) - 0.5px);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  }
+  .steps .num {
+    font: 400 12px var(--mono);
+    color: var(--muted);
+  }
+  .steps b {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .steps .note {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .bring-label {
+    margin-top: var(--s5);
+  }
+  .bring {
+    list-style: none;
+    padding: 0;
+    margin: var(--s3) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--s4) var(--s5);
+  }
+  .bring li {
+    padding-left: var(--s5);
+    position: relative;
+  }
+  .bring li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* arrows keep their dashes, just stand still */
+    .arrow {
+      animation: none;
+    }
+  }
+</style>

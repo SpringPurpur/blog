@@ -1,0 +1,350 @@
+---
+import { projects } from '../data/content';
+import { withBase } from '../utils/url';
+const mono = (t: string) => t.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+---
+
+<section class="block" id="projects" aria-labelledby="projects-title">
+  <div class="container layout reveal">
+    <div class="section-head">
+      <h2 id="projects-title">Projects</h2>
+      <p>Swipe to see the next project: right to shortlist, left to skip. Arrow keys work too.</p>
+    </div>
+
+    <div class="stage">
+      <div
+        class="deck"
+        id="deck"
+        tabindex="0"
+        role="group"
+        aria-label="Project cards. Left arrow skips, right arrow shortlists."
+      >
+        {
+          projects.map((p, i) => (
+            <article class="swipe card" data-i={i}>
+              <div class="frame">
+                <div class="bar">
+                  <i /><i /><i />
+                  <span>{p.url}</span>
+                </div>
+                <div class="shot">
+                  {p.image ? (
+                    <img src={withBase(p.image)} alt={`Screenshot of ${p.title}`} draggable="false" />
+                  ) : (
+                    <div class="ph" aria-hidden="true">
+                      <b>{mono(p.title)}</b>
+                      <span>screenshot coming</span>
+                    </div>
+                  )}
+                  <span class="stamp like" aria-hidden="true">SHORTLIST</span>
+                  <span class="stamp nope" aria-hidden="true">SKIP</span>
+                </div>
+              </div>
+              <div class="info">
+                <h3>{p.title}</h3>
+                <p class="mono-label">{p.role}</p>
+                <p class="blurb">{p.blurb}</p>
+                <p class="trade"><span class="sr-only">Trade-off: </span>Trade-off: {p.tradeoff}</p>
+                <ul class="tags">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+                {p.link && <a class="more" href={p.link} target="_blank" rel="noopener noreferrer">View the code →</a>}
+              </div>
+            </article>
+          ))
+        }
+        <div class="done card" id="done" hidden>
+          <h3>That's all of them</h3>
+          <p id="done-list"></p>
+          <button class="btn" id="restart" type="button">Start over</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btn-nope" type="button">Skip</button>
+        <span class="count mono-label" id="count" aria-live="polite"></span>
+        <button class="btn" id="btn-like" type="button">Shortlist</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const deck = document.getElementById('deck')!;
+  const cards = [...deck.querySelectorAll<HTMLElement>('.swipe')];
+  const done = document.getElementById('done')!;
+  const doneList = document.getElementById('done-list')!;
+  const count = document.getElementById('count')!;
+  const likeBtn = document.getElementById('btn-like') as HTMLButtonElement;
+  const nopeBtn = document.getElementById('btn-nope') as HTMLButtonElement;
+  const THRESHOLD = 110;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let index = 0;
+  const liked: string[] = [];
+
+  function layout() {
+    cards.forEach((c, i) => {
+      const depth = i - index;
+      c.inert = depth !== 0;
+      if (depth < 0) {
+        c.style.visibility = 'hidden';
+        return;
+      }
+      // Top three visible; the rest wait underneath and are counted.
+      const d = Math.min(depth, 3);
+      c.style.visibility = depth > 2 ? 'hidden' : 'visible';
+      c.style.transition = reduce.matches ? 'none' : 'transform .3s ease, opacity .3s ease';
+      c.style.opacity = '1';
+      c.style.zIndex = String(cards.length - depth);
+      c.style.transform = `translate(${d * 8}px, ${d * 14}px) scale(${1 - d * 0.045}) rotate(${d * 1.2}deg)`;
+    });
+    const left = cards.length - index;
+    count.textContent = `${Math.min(index + 1, cards.length)} of ${cards.length}`;
+    likeBtn.disabled = nopeBtn.disabled = left === 0;
+    done.hidden = left !== 0;
+    if (left === 0) {
+      doneList.textContent = liked.length
+        ? `Shortlisted: ${liked.join(', ')}.`
+        : 'You skipped everything. Fair enough.';
+    }
+  }
+
+  function dismiss(dir: 1 | -1) {
+    const card = cards[index];
+    if (!card) return;
+    if (dir === 1) liked.push(card.querySelector('h3')!.textContent!);
+    if (!reduce.matches) {
+      card.style.transition = 'transform .4s ease, opacity .4s ease';
+      card.style.transform = `translate(${dir * 120}%, 30px) rotate(${dir * 14}deg)`;
+      card.style.opacity = '0';
+    }
+    index++;
+    layout();
+    if (!reduce.matches) {
+      card.style.visibility = 'visible';
+      setTimeout(() => (card.style.visibility = 'hidden'), 400);
+    }
+  }
+
+  let startX = 0;
+  let dragging = false;
+  deck.addEventListener('pointerdown', (e) => {
+    const t = e.target as HTMLElement;
+    const card = t.closest<HTMLElement>('.swipe');
+    if (!card || card !== cards[index] || t.closest('a,button')) return;
+    dragging = true;
+    startX = e.clientX;
+    card.style.transition = 'none';
+    card.setPointerCapture(e.pointerId);
+  });
+  deck.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const card = cards[index];
+    const dx = e.clientX - startX;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 60}deg)`;
+    card.style.setProperty('--like', String(Math.max(0, Math.min(1, dx / 100))));
+    card.style.setProperty('--nope', String(Math.max(0, Math.min(1, -dx / 100))));
+  });
+  const end = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    const card = cards[index];
+    const dx = e.clientX - startX;
+    card.style.setProperty('--like', '0');
+    card.style.setProperty('--nope', '0');
+    if (Math.abs(dx) > THRESHOLD) dismiss(dx > 0 ? 1 : -1);
+    else layout();
+  };
+  deck.addEventListener('pointerup', end);
+  deck.addEventListener('pointercancel', end);
+
+  likeBtn.addEventListener('click', () => dismiss(1));
+  nopeBtn.addEventListener('click', () => dismiss(-1));
+  deck.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') dismiss(1);
+    if (e.key === 'ArrowLeft') dismiss(-1);
+  });
+  document.getElementById('restart')!.addEventListener('click', () => {
+    index = 0;
+    liked.length = 0;
+    layout();
+  });
+  layout();
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 420px);
+    gap: var(--s6);
+    align-items: start;
+  }
+  .stage {
+    display: grid;
+    gap: var(--s5);
+    justify-items: center;
+  }
+  .deck {
+    display: grid; /* all cards share one cell so the deck takes the tallest height */
+    width: 100%;
+    padding: 0 20px 36px 0;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .swipe,
+  .done {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: grab;
+    --like: 0;
+    --nope: 0;
+    transform-origin: 50% 0;
+  }
+  .swipe:active {
+    cursor: grabbing;
+  }
+  .frame {
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 var(--s3);
+    height: 34px;
+    border-bottom: 1px solid var(--line);
+    font: 400 12px/1 var(--mono);
+    color: var(--muted);
+  }
+  .bar i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .bar span {
+    margin-left: var(--s2);
+  }
+  .shot {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--bg);
+  }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--s2);
+    background: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0) 0 0 / 16px 16px;
+  }
+  .ph b {
+    font: 600 44px/1 var(--sans);
+    color: var(--accent);
+    background: var(--bg);
+    padding: 0 var(--s3);
+  }
+  .ph span {
+    font: 400 12px var(--mono);
+    color: var(--muted);
+    background: var(--bg);
+  }
+  .stamp {
+    position: absolute;
+    top: var(--s4);
+    padding: 2px var(--s3);
+    border: 2px solid;
+    border-radius: var(--r-chip);
+    font: 600 13px/1.5 var(--mono);
+    letter-spacing: 0.08em;
+    background: var(--surface);
+    pointer-events: none;
+  }
+  .stamp.like {
+    left: var(--s4);
+    color: var(--accent);
+    opacity: var(--like);
+  }
+  .stamp.nope {
+    right: var(--s4);
+    color: var(--text);
+    opacity: var(--nope);
+  }
+  .info {
+    padding: var(--s5);
+    display: grid;
+    gap: var(--s2);
+    align-content: start;
+    flex: 1;
+  }
+  h3 {
+    font-size: 24px;
+  }
+  .blurb {
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .trade {
+    font-size: 14px;
+    color: var(--muted);
+    padding-top: var(--s3);
+    margin-top: var(--s1);
+    border-top: 1px solid var(--line);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    list-style: none;
+    padding: 0;
+    margin: var(--s1) 0;
+  }
+  .more {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .done {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--s4);
+    padding: var(--s6) var(--s5);
+    cursor: default;
+  }
+  .done p {
+    color: var(--muted);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+  }
+  .actions .btn {
+    min-width: 116px;
+  }
+  .count {
+    min-width: 7ch;
+    text-align: center;
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: var(--s5);
+    }
+    .deck {
+      padding-right: 16px;
+    }
+  }
+</style>

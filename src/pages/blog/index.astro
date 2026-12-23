@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { withBase } from '../../utils/url';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Base title="Notes" description="Short, casual notes on small interesting things.">
+  <div class="wrap">
+    <div class="section-head">
+      <h1>Notes</h1>
+      <p>Short, casual notes on small interesting things.</p>
+    </div>
+    {posts.length === 0 && <p class="empty">Nothing here yet.</p>}
+    <ul class="posts">
+      {
+        posts.map((p) => (
+          <li>
+            <a class="card post" href={withBase(`/blog/${p.id}/`)}>
+              <time class="mono-label" datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+              <h2>{p.data.title}</h2>
+              <p>{p.data.description}</p>
+              <ul class="tags">{p.data.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .wrap {
+    width: min(720px, 100% - 48px);
+    margin: 0 auto;
+    padding: var(--s7) 0;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: var(--s5) 0 0;
+    display: grid;
+    gap: var(--s3);
+  }
+  .post {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s5);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post h2 {
+    font-size: 22px;
+  }
+  .post p {
+    color: var(--muted);
+  }
+  .tags {
+    display: flex;
+    gap: var(--s2);
+    list-style: none;
+    padding: 0;
+    margin: var(--s1) 0 0;
+  }
+  .empty {
+    margin-top: var(--s5);
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import { profile } from '../data/content';
+---
+
+<section class="block" id="about" aria-labelledby="about-title">
+  <div class="container grid reveal">
+    <div class="text">
+      <div class="section-head"><h2 id="about-title">About</h2></div>
+      {profile.bio.map((p, i) => <p class:list={{ dim: i > 0 }}>{p}</p>)}
+    </div>
+    <dl class="facts">
+      {
+        profile.facts.map((f) => (
+          <div>
+            <dt class="mono-label">{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: var(--s6);
+    align-items: start;
+  }
+  .text {
+    display: grid;
+    gap: var(--s4);
+    max-width: 60ch;
+  }
+  .text h2 {
+    margin-bottom: var(--s1);
+  }
+  .dim {
+    color: var(--muted);
+  }
+  .facts {
+    margin: 0;
+    padding-left: var(--s5);
+    border-left: 1px solid var(--line);
+  }
+  .facts div {
+    padding: var(--s4) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts div:first-child {
+    padding-top: 0;
+  }
+  .facts div:last-child {
+    border: 0;
+    padding-bottom: 0;
+  }
+  dd {
+    margin: var(--s1) 0 0;
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: var(--s5);
+    }
+    .facts {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-top: var(--s5);
+    }
+  }
+</style>

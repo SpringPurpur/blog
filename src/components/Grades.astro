@@ -1,0 +1,146 @@
+---
+import { grades, gradesNote, overallAverage, average } from '../data/content';
+const fmt = (n: number) => n.toFixed(2);
+const label = (score: number) => `${score / 2} out of 5 stars`;
+---
+
+<section class="block" id="grades" aria-labelledby="grades-title">
+  <div class="container reveal">
+    <div class="top">
+      <div class="section-head">
+        <h2 id="grades-title">Bachelor results</h2>
+        <p>Scored out of 10. Half a star is one point.{gradesNote && ` ${gradesNote}`}</p>
+      </div>
+      <div class="avg card">
+        <strong>{fmt(overallAverage)}</strong>
+        <div>
+          <span class="stars" style={`--score:${overallAverage}`} role="img" aria-label={label(overallAverage)}>★★★★★</span>
+          <span class="mono-label">Overall average</span>
+        </div>
+      </div>
+    </div>
+
+    <ul class="years-avg">
+      {grades.map((y) => <li>{y.label} <strong>{fmt(average(y.subjects.map((s) => s.score)))}</strong></li>)}
+    </ul>
+
+    <button class="btn toggle" id="grades-toggle" type="button" aria-expanded="false" aria-controls="all-grades">
+      <span>All subjects</span><span aria-hidden="true" id="grades-sign">+</span>
+    </button>
+
+    <div class="all" id="all-grades" hidden>
+      {
+        grades.map((y) => (
+          <div class="year card">
+            <h3 class="mono-label">{y.label}</h3>
+            <ul>
+              {y.subjects.map((s) => (
+                <li>
+                  <span>{s.name}</span>
+                  <span class="stars" style={`--score:${s.score}`} role="img" aria-label={label(s.score)}>★★★★★</span>
+                  <span class="num">{s.score}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const btn = document.getElementById('grades-toggle')!;
+  const panel = document.getElementById('all-grades')!;
+  const sign = document.getElementById('grades-sign')!;
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    sign.textContent = open ? '−' : '+';
+  });
+</script>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s5);
+  }
+  .avg {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    padding: var(--s3) var(--s5);
+  }
+  .avg strong {
+    font-size: 44px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .avg div {
+    display: grid;
+    gap: var(--s1);
+  }
+  .years-avg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s5);
+    list-style: none;
+    padding: 0;
+    margin: var(--s5) 0;
+    color: var(--muted);
+  }
+  .years-avg strong {
+    font-size: 20px;
+    color: var(--text);
+    font-weight: 600;
+    margin-left: var(--s1);
+  }
+  .toggle {
+    min-width: 150px;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .all {
+    margin-top: var(--s5);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--s4);
+  }
+  .year {
+    padding: var(--s5);
+  }
+  .year ul {
+    list-style: none;
+    padding: 0;
+    margin: var(--s2) 0 0;
+  }
+  .year li {
+    display: grid;
+    grid-template-columns: 1fr auto 3ch;
+    gap: var(--s3);
+    align-items: center;
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .year li:last-child {
+    border: 0;
+  }
+  .year .stars {
+    font-size: 15px;
+  }
+  .num {
+    font: 400 12px var(--mono);
+    color: var(--muted);
+    text-align: right;
+  }
+  @media (max-width: 420px) {
+    .all {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

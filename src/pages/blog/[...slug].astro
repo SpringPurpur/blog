@@ -1,0 +1,100 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 200));
+const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class="wrap">
+    <a href={withBase('/blog/')} class="back">← All notes</a>
+    <p class="meta mono-label"><time datetime={post.data.date.toISOString()}>{date}</time> · {minutes} min</p>
+    <h1>{post.data.title}</h1>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+
+<style>
+  .wrap {
+    width: min(720px, 100% - 48px);
+    margin: 0 auto;
+    padding: var(--s6) 0 var(--s7);
+  }
+  .back {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .meta {
+    margin: var(--s5) 0 var(--s2);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    font-size: clamp(32px, 6vw, 44px);
+    letter-spacing: -0.015em;
+    margin-bottom: var(--s5);
+  }
+  .prose {
+    font-size: 17px;
+  }
+  .prose > :global(*) + :global(*) {
+    margin-top: var(--s4);
+  }
+  .prose > :global(p:first-child) {
+    font-size: 19px;
+  }
+  .prose :global(h2) {
+    font-size: 24px;
+    margin-top: var(--s6);
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: var(--s5);
+  }
+  .prose :global(li + li) {
+    margin-top: var(--s1);
+  }
+  .prose :global(pre) {
+    background: var(--code-bg) !important;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: var(--s4) var(--s5);
+    overflow-x: auto;
+    font: 400 14px/1.6 var(--mono);
+  }
+  .prose :global(code) {
+    font-family: var(--mono);
+  }
+  .prose :global(:not(pre) > code) {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-chip);
+    padding: 1px 6px;
+    font-size: 0.88em;
+  }
+  .prose :global(blockquote) {
+    margin: var(--s5) 0;
+    padding: 0 var(--s5);
+    text-align: center;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--accent);
+  }
+  .prose :global(blockquote p) {
+    color: inherit;
+  }
+  .prose :global(img) {
+    max-width: 100%;
+    border-radius: var(--r-card);
+    border: 1px solid var(--line);
+  }
+</style>

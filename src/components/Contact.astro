@@ -1,0 +1,29 @@
+---
+import { withBase } from '../utils/url';
+import { profile } from '../data/content';
+const { github, linkedin, email, cv } = profile.links;
+---
+
+<section class="block" id="contact" aria-labelledby="contact-title">
+  <div class="container reveal">
+    <div class="section-head">
+      <h2 id="contact-title">Contact</h2>
+      <p>Email is the quickest way to reach me.</p>
+    </div>
+    <div class="row">
+      <a class="btn primary" href={`mailto:${email}`}>Email me</a>
+      <a class="btn" href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="btn" href={github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      {cv && <a class="btn" href={withBase(cv)} download>Download CV</a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+</style>

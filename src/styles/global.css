@@ -1,0 +1,234 @@
+/* Espresso & Graphite: flat surfaces, thin borders, one highlight colour, very little motion. */
+
+:root,
+:root[data-theme='dark'] {
+  --bg: #2b211d; /* Espresso */
+  --band: #30251f; /* alternate section background */
+  --surface: #292d32; /* Graphite */
+  --text: #f3ebdd; /* Oat Milk */
+  --muted: #cdbfa9;
+  --accent: #c58b58; /* Caramel */
+  --on-accent: #2b211d;
+  --sage: #89917c; /* Muted Sage: fills and marks, not small text */
+  --foam: #d8c5a9; /* Coffee Foam */
+  --line: rgb(216 197 169 / 0.22);
+  --line-strong: rgb(216 197 169 / 0.45);
+  --code-bg: #23272c;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg: #f1e8da;
+  --band: #ebe0ce;
+  --surface: #faf6ef;
+  --text: #2b211d;
+  --muted: #5c4c42;
+  --accent: #8a5530;
+  --on-accent: #faf6ef;
+  --sage: #5e6b52;
+  --foam: #8a7458;
+  --line: rgb(43 33 29 / 0.16);
+  --line-strong: rgb(43 33 29 / 0.4);
+  --code-bg: #f3ecdf;
+  color-scheme: light;
+}
+
+:root {
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  /* spacing 4 · 8 · 12 · 16 · 24 · 48 · 72 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 48px;
+  --s7: 72px;
+  --r-chip: 4px;
+  --r-btn: 6px;
+  --r-card: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--r-chip);
+}
+
+.container {
+  width: min(1040px, 100% - 2 * var(--s5));
+  margin-inline: auto;
+}
+
+section.block {
+  padding: var(--s7) 0;
+  border-bottom: 1px solid var(--line);
+}
+section.block:nth-of-type(odd):not(.hero) {
+  background: var(--band);
+}
+
+.section-head h2 {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+.section-head p {
+  color: var(--muted);
+  margin-top: var(--s2);
+  max-width: 56ch;
+}
+
+.mono-label {
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Buttons: radius 6 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: 10px var(--s5);
+  min-height: 44px;
+  border-radius: var(--r-btn);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font: 600 15px/1.2 var(--sans);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--text);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn.primary:hover {
+  border-color: var(--text);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:focus-visible {
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Chip / tag: radius 4 */
+.chip {
+  display: inline-block;
+  padding: 2px var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-chip);
+  font: 400 12px/1.6 var(--mono);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Card: surface, 1px line, 8px radius, no shadow */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+:root[data-theme='light'] .card {
+  background: var(--surface);
+}
+a.card:hover,
+.card.interactive:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+/* Star rating: --score is out of 10 (half star = 1 point) */
+.stars {
+  --score: 0;
+  display: inline-block;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  background: linear-gradient(
+    90deg,
+    var(--accent) calc(var(--score) * 10%),
+    var(--line-strong) calc(var(--score) * 10%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+
+/* One short fade on scroll */
+.js .reveal {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.js .reveal.in {
+  opacity: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .reveal {
+    opacity: 1;
+    transition: none;
+  }
+}

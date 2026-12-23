@@ -1,0 +1,75 @@
+---
+import { withBase } from '../utils/url';
+import { profile, overallAverage } from '../data/content';
+---
+
+<section class="block hero" aria-labelledby="hero-title">
+  <div class="container reveal">
+    <h1 id="hero-title">{profile.name}</h1>
+    <p class="role">{profile.role}</p>
+    <p class="summary">{profile.summary}</p>
+    <ul class="chips" aria-label="Key skills">
+      {profile.heroChips.map((c) => <li class="chip">{c}</li>)}
+    </ul>
+    <p class="avg"><strong>{overallAverage.toFixed(2)}</strong> / 10 bachelor average</p>
+    <div class="cta">
+      <a class="btn primary" href={`mailto:${profile.links.email}`}>Email me</a>
+      {profile.links.cv && <a class="btn" href={withBase(profile.links.cv)} download>Download CV</a>}
+    </div>
+    <p class="jump">
+      <a href="#grades">Recruiting? See grades</a>
+      <a href="#projects">Engineer? See projects</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: var(--s7);
+  }
+  h1 {
+    font-size: clamp(40px, 8vw, 64px);
+    letter-spacing: -0.02em;
+  }
+  .role {
+    font-size: clamp(18px, 3vw, 22px);
+    color: var(--accent);
+    margin-top: var(--s3);
+  }
+  .summary {
+    max-width: 46ch;
+    margin-top: var(--s4);
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    list-style: none;
+    padding: 0;
+    margin: var(--s5) 0 0;
+    max-width: 560px;
+  }
+  .avg {
+    margin-top: var(--s5);
+    color: var(--muted);
+  }
+  .avg strong {
+    font-size: 28px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s5);
+    margin-top: var(--s5);
+    font-size: 14px;
+  }
+</style>
