@@ -1,8 +1,12 @@
 name: CI & Deploy
 
+# main    -> https://<owner>.github.io/<repo>/          (production)
+# staging -> https://<owner>.github.io/<repo>/staging/  (testing, noindex)
+# Pages hosts one site per repo, so both branches are built and published together.
+
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
   workflow_dispatch:
 
@@ -14,8 +18,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Validates whatever triggered the run (any PR, or a push to main/staging).
   build:
     runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.paths.outputs.site }}
+      base: ${{ steps.paths.outputs.base }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,21 +53,76 @@ jobs:
           SITE: ${{ steps.paths.outputs.site }}
           BASE: ${{ steps.paths.outputs.base }}
 
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
-        with:
-          path: dist
-
   deploy:
     needs: build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check out main (production)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Check whether a staging branch exists
+        id: stg
+        run: |
+          if git -C main ls-remote --exit-code --heads origin staging >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out staging
+        if: steps.stg.outputs.exists == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          path: staging
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: main/package-lock.json
+
+      - name: Build production
+        working-directory: main
+        run: npm ci && npm run build
+        env:
+          SITE: ${{ needs.build.outputs.site }}
+          BASE: ${{ needs.build.outputs.base }}
+
+      - name: Build staging
+        if: steps.stg.outputs.exists == 'true'
+        working-directory: staging
+        run: |
+          ROOT="${{ needs.build.outputs.base }}"
+          export BASE="${ROOT%/}/staging"
+          npm ci && npm run build
+        env:
+          SITE: ${{ needs.build.outputs.site }}
+          PUBLIC_NOINDEX: '1'
+
+      - name: Assemble site
+        run: |
+          mkdir out
+          cp -r main/dist/. out/
+          if [ "${{ steps.stg.outputs.exists }}" = "true" ]; then
+            mkdir out/staging
+            cp -r staging/dist/. out/staging/
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
       - id: deployment
         uses: actions/deploy-pages@v4

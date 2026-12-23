@@ -47,6 +47,7 @@ const nav: { href: string; label: string; external?: boolean }[] = isHome
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     <script is:inline>
       document.documentElement.classList.add('js');
