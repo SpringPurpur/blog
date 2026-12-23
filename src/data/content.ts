@@ -144,14 +144,36 @@ export const skillTree: Branch[] = [
   },
   {
     name: 'Networking & security',
-    blurb: 'How systems talk, and how they are attacked and defended.',
+    blurb: 'How systems talk, and how they are attacked and defended. Security items come from the MSc IT&C Security.',
     items: [
       { name: 'CCNA 1', status: 'known', level: 'foundational', note: 'Certified.' },
       { name: 'Routers & enterprise networks', status: 'planned', note: 'The next step after CCNA 1.' },
-      { name: 'Secure application design', status: 'learning', note: 'MSc IT&C Security, ASE Bucharest.' },
-      { name: 'Malware & antivirus internals', status: 'learning' },
-      { name: 'Secure communication protocols', status: 'learning' },
-      { name: 'Security legislation', status: 'learning' },
+      {
+        name: 'Cryptography fundamentals',
+        status: 'known',
+        level: 'foundational',
+        note: 'PRNGs, hashes, MACs, symmetric and asymmetric algorithms.',
+      },
+      {
+        name: 'Applied cryptography',
+        status: 'known',
+        level: 'foundational',
+        note: "Hashes, AES and RSA with Java's security API and OpenSSL.",
+      },
+      { name: 'Digital signatures', status: 'known', level: 'foundational' },
+      {
+        name: 'Security protocols & standards',
+        status: 'known',
+        level: 'foundational',
+        note: 'IPsec, TLS, PGP, JWT, OAuth, Kerberos. Studied how they work.',
+      },
+      {
+        name: 'Malware & antivirus internals',
+        status: 'known',
+        level: 'foundational',
+        note: 'Viruses and antivirus written in x86 assembly, run in DOSBox.',
+      },
+      { name: 'IT audit & security law', status: 'learning', note: 'GDPR so far.' },
     ],
   },
   {
