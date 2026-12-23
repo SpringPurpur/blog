@@ -10,12 +10,13 @@ export const profile = {
     'I build systems end to end, from a C packet-capture engine to a native Android app, and I pick the tool after I understand the problem.', // TODO: add the roles you want ("Open to ...")
   heroChips: ['Kotlin', 'Python', 'C', 'TypeScript', 'SQL', 'Docker'],
   bio: [
-    "I graduated in Economic Informatics at the Bucharest University of Economic Studies (ASE), a degree at the intersection of software engineering and economics, with an overall grade of 9.09 and a 10/10 thesis.",
+    "I graduated in Economic Informatics at the Bucharest University of Economic Studies (ASE), a degree at the intersection of software engineering and economics, with an overall grade of 9.09 and a 10/10 thesis. I'm now enrolled in the IT&C Security master's programme at ASE.",
     'My thesis, Corvus IDS, is a network intrusion detection system I built solo: a C packet-capture engine, a Python machine-learning layer and a real-time dashboard. I like following a problem all the way from raw data to something a person can read.',
     "Alongside, I'm building FriendCamp, a privacy-first location-sharing app, and co-founding QuantCode, a CS tutoring platform. In May 2026 my team placed 2nd at the Google Student AI Hackathon.",
   ],
   facts: [
     { label: 'Degree', value: 'BSc Economic Informatics, ASE Bucharest (2023 to 2026)' },
+    { label: 'Master’s', value: 'IT&C Security, ASE Bucharest (enrolled)' },
     { label: 'Thesis', value: 'Corvus IDS, graded 10/10' },
     { label: 'Location', value: 'Bucharest' },
     { label: 'Languages', value: '[Native language], English (level)' }, // TODO
@@ -59,6 +60,17 @@ export const projects: Project[] = [
     // link: 'https://github.com/<you>/<repo>', // TODO
   },
   {
+    title: 'S(o)ap Enterprise Suite',
+    blurb:
+      "An event-driven order-to-cash and procurement platform modelled on SAP's SD, MM and FI modules. Three services in three languages, integrated only through RabbitMQ.",
+    tradeoff:
+      'Each service owns its database and talks only through events, so a message can arrive twice. Handlers are idempotent, so a redelivery cannot create a second invoice.',
+    stack: ['Node.js', '.NET', 'Spring Boot', 'RabbitMQ', 'Angular'],
+    role: 'Personal project',
+    url: 'soap · dashboard',
+    link: 'https://github.com/SpringPurpur/s-o-ap-light-enterprise-suite',
+  },
+  {
     title: 'FriendCamp',
     blurb:
       'A privacy-first location-sharing app for friends, an alternative to Life360. Native Android in Kotlin, with iOS in development, on a Supabase backend.',
@@ -87,72 +99,110 @@ export const projects: Project[] = [
   },
 ];
 
-export type SkillStatus = 'known' | 'learning' | 'planned';
+export type SkillStatus = 'known' | 'learning' | 'planned' | 'paused';
+export type SkillLevel = 'foundational' | 'working' | 'strong';
 
 export const skillStatusLabel: Record<SkillStatus, string> = {
   known: 'I know it',
   learning: 'Learning now',
   planned: 'Planned next',
+  paused: 'Paused',
 };
 
-export type Branch = {
-  name: string;
-  blurb: string;
-  items: { name: string; status: SkillStatus }[];
-};
+export type Skill = { name: string; status: SkillStatus; level?: SkillLevel; note?: string };
+export type Branch = { name: string; blurb: string; items: Skill[] };
 
-// Built from your projects and degree. The "planned" nodes are placeholders: edit them.
+// Levels are an honest estimate: foundational = I understand the basics and have built small things,
+// working = I have shipped something real with it, strong = I would lead on it.
 export const skillTree: Branch[] = [
   {
-    name: 'Foundations',
-    blurb: 'From the Economic Informatics curriculum.',
+    name: 'Systems & low level',
+    blurb: 'Understanding code down to what the machine runs.',
     items: [
-      { name: 'Software development', status: 'known' },
-      { name: 'Databases', status: 'known' },
+      { name: 'C', status: 'known', level: 'working', note: 'Packet-capture engine in Corvus IDS.' },
+      { name: 'Packet capture (libpcap)', status: 'known', level: 'working' },
       { name: 'Operating systems', status: 'known' },
-      { name: 'Statistics', status: 'known' },
-      { name: 'Computer networks', status: 'known' },
+      {
+        name: 'CUDA',
+        status: 'learning',
+        level: 'foundational',
+        note: 'Self-study with the PMPP book. Vector addition done; now on 2D grids and image processing.',
+      },
+      {
+        name: 'Reading PTX and SASS',
+        status: 'learning',
+        level: 'foundational',
+        note: 'Disassembling compiled binaries to see what the compiler produces.',
+      },
+      {
+        name: 'Embedded & electronics',
+        status: 'learning',
+        level: 'foundational',
+        note: 'On simulators: Tinkercad (Arduino), Wokwi (ESP32, Raspberry Pi).',
+      },
     ],
   },
   {
-    name: 'Languages & frameworks',
-    blurb: 'Languages are tools; these are the ones I have shipped with.',
+    name: 'Networking & security',
+    blurb: 'How systems talk, and how they are attacked and defended.',
     items: [
-      { name: 'C', status: 'known' },
-      { name: 'Python & FastAPI', status: 'known' },
-      { name: 'Kotlin (Android)', status: 'known' },
-      { name: 'TypeScript & React', status: 'known' },
-      { name: 'Swift (iOS)', status: 'learning' },
+      { name: 'CCNA 1', status: 'known', level: 'foundational', note: 'Certified.' },
+      { name: 'Routers & enterprise networks', status: 'planned', note: 'The next step after CCNA 1.' },
+      { name: 'Secure application design', status: 'learning', note: 'MSc IT&C Security, ASE Bucharest.' },
+      { name: 'Malware & antivirus internals', status: 'learning' },
+      { name: 'Secure communication protocols', status: 'learning' },
+      { name: 'Security legislation', status: 'learning' },
     ],
   },
   {
-    name: 'Data & machine learning',
-    blurb: 'Making sense of streams of data.',
+    name: 'Backend & enterprise',
+    blurb: 'Services, data and integration.',
     items: [
-      { name: 'Anomaly detection', status: 'known' },
-      { name: 'Real-time pipelines (WebSocket)', status: 'known' },
-      { name: 'LLM APIs (Gemini, Claude)', status: 'known' },
-    ],
-  },
-  {
-    name: 'Shipping & operating',
-    blurb: 'Getting code running reliably.',
-    items: [
-      { name: 'Docker Compose & health checks', status: 'known' },
-      { name: 'Supabase backend', status: 'known' },
-      { name: 'Automated testing', status: 'known' },
+      { name: 'Python & FastAPI', status: 'known', level: 'working' },
+      { name: 'TypeScript & Node.js', status: 'known', level: 'working' },
+      { name: 'Java & Spring Boot', status: 'known', level: 'working' },
+      { name: 'C# & .NET', status: 'known', level: 'working' },
+      { name: 'RabbitMQ & event-driven design', status: 'known', level: 'working', note: 'Three services integrated only through events.' },
+      { name: 'Databases', status: 'known', level: 'working', note: 'PostgreSQL, MongoDB, SQLite, Oracle.' },
+      { name: 'Docker Compose', status: 'known', level: 'working' },
+      { name: 'ABAP on SAP BTP', status: 'known', level: 'foundational', note: 'Basics completed; no official certificate.' },
       { name: 'GitHub Actions (CI/CD)', status: 'learning' },
-      { name: 'Kubernetes', status: 'planned' },
-      { name: 'Observability', status: 'planned' },
     ],
   },
   {
-    name: 'Product & business',
-    blurb: 'The economics half of the degree.',
+    name: 'Maths, data & ML',
+    blurb: 'The maths behind the machines.',
     items: [
-      { name: 'Micro & macroeconomics', status: 'known' },
-      { name: 'Building a product with a co-founder', status: 'learning' },
-      { name: 'Technical writing', status: 'learning' },
+      { name: 'Algebra & calculus', status: 'known', level: 'working', note: 'University level.' },
+      { name: 'Statistics & probability', status: 'known', level: 'working' },
+      { name: 'Anomaly detection', status: 'known', level: 'working', note: 'Online Isolation Forest in Corvus IDS.' },
+      { name: 'LLM APIs (Gemini, Claude)', status: 'known', level: 'working' },
+      {
+        name: 'Machine learning from scratch',
+        status: 'learning',
+        level: 'foundational',
+        note: 'The goal behind the CUDA study: a library built from scratch.',
+      },
+      { name: 'Engineering-level maths', status: 'planned', note: 'Needed to justify the GPU optimisations.' },
+    ],
+  },
+  {
+    name: 'Mobile',
+    blurb: 'Enjoyed it; on the back burner for now.',
+    items: [
+      { name: 'Kotlin & Android', status: 'paused', level: 'working', note: 'Small local market.' },
+      { name: 'Swift & iOS', status: 'paused', level: 'foundational', note: 'Needs a Mac; tried through a virtual machine.' },
+      { name: 'Supabase real-time', status: 'known', level: 'working', note: 'Traded real-time for manageable free-tier limits.' },
+      { name: 'Maps & location', status: 'known', level: 'working' },
+    ],
+  },
+  {
+    name: 'Exploring',
+    blurb: 'Things I may dive into one day.',
+    items: [
+      { name: 'Radio technology', status: 'planned' },
+      { name: 'FORTRAN', status: 'planned' },
+      { name: 'Game development', status: 'planned' },
     ],
   },
 ];

@@ -1,26 +1,34 @@
 ---
 import { skillTree, skillStatusLabel, type SkillStatus } from '../data/content';
-const icon = { known: '✓', learning: '◐', planned: '○' } as const;
-const order: SkillStatus[] = ['known', 'learning', 'planned'];
-const summary = order.map((s) => ({
-  status: s,
-  names: skillTree.flatMap((b) => b.items.filter((i) => i.status === s).map((i) => i.name)),
-}));
+const icon: Record<SkillStatus, string> = { known: '✓', learning: '◐', planned: '○', paused: '‖' };
+const order: SkillStatus[] = ['known', 'learning', 'planned', 'paused'];
+const MAX = 10;
+const summary = order
+  .map((s) => ({
+    status: s,
+    names: skillTree.flatMap((b) => b.items.filter((i) => i.status === s).map((i) => i.name)),
+  }))
+  .filter((r) => r.names.length);
 ---
 
 <section class="block" id="path" aria-labelledby="path-title">
   <div class="container reveal">
     <div class="section-head">
       <h2 id="path-title">Learning path</h2>
-      <p>What I know, what I'm learning now, and what comes next.</p>
+      <p>What I know, what I'm learning now, what I've paused, and what comes next.</p>
     </div>
 
     <dl class="rows">
       {
         summary.map((r) => (
           <div class="row">
-            <dt class={r.status}><span aria-hidden="true">{icon[r.status]}</span> {r.status === 'known' ? 'Known' : r.status === 'learning' ? 'Learning' : 'Planned'}</dt>
-            <dd>{r.names.join(', ')}</dd>
+            <dt class={r.status}>
+              <span class="mark" aria-hidden="true">{icon[r.status]}</span> {skillStatusLabel[r.status]}
+            </dt>
+            <dd>
+              {r.names.slice(0, MAX).join(', ')}
+              {r.names.length > MAX && <span class="more"> and {r.names.length - MAX} more</span>}
+            </dd>
           </div>
         ))
       }
@@ -32,7 +40,8 @@ const summary = order.map((s) => ({
 
     <div id="tree" hidden>
       <ul class="legend" aria-label="Legend">
-        {order.map((s) => <li class={s}><span class="node-mark" aria-hidden="true">{icon[s]}</span> {skillStatusLabel[s]}</li>)}
+        {order.map((s) => <li class={s}><span class="mark" aria-hidden="true">{icon[s]}</span> {skillStatusLabel[s]}</li>)}
+        <li class="lvl-key">Levels: foundational · working · strong</li>
       </ul>
       <ol class="tree">
         {
@@ -40,13 +49,19 @@ const summary = order.map((s) => ({
             <li class={`branch ${bi % 2 ? 'right' : 'left'}`}>
               <div class="card body">
                 <h3>{b.name}</h3>
-                <p>{b.blurb}</p>
+                <p class="blurb">{b.blurb}</p>
                 <ul class="nodes">
                   {b.items.map((it) => (
                     <li class={`node ${it.status}`}>
-                      <span class="node-mark" aria-hidden="true">{icon[it.status]}</span>
-                      {it.name}
-                      <span class="sr-only"> ({skillStatusLabel[it.status]})</span>
+                      <span class="mark" aria-hidden="true">{icon[it.status]}</span>
+                      <span class="txt">
+                        <span class="name">
+                          {it.name}
+                          {it.level && <span class="lvl">{it.level}</span>}
+                          <span class="sr-only"> ({skillStatusLabel[it.status]}{it.level ? `, ${it.level}` : ''})</span>
+                        </span>
+                        {it.note && <span class="note">{it.note}</span>}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -90,10 +105,43 @@ const summary = order.map((s) => ({
     margin: 0;
     color: var(--muted);
   }
+  .more {
+    color: var(--text);
+  }
   .toggle {
     min-width: 168px;
     justify-content: space-between;
     font-size: 14px;
+  }
+
+  /* Status marks: known = sage fill + check, learning = caramel outline,
+     planned = dashed muted, paused = solid muted outline. */
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 1;
+    border: 1.5px solid transparent;
+    flex: none;
+  }
+  .known .mark {
+    background: var(--sage);
+    color: #1f2420;
+  }
+  .learning .mark {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .planned .mark {
+    border: 1.5px dashed var(--muted);
+    color: var(--muted);
+  }
+  .paused .mark {
+    border-color: var(--muted);
+    color: var(--muted);
   }
 
   #tree {
@@ -102,19 +150,22 @@ const summary = order.map((s) => ({
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s5);
+    gap: var(--s2) var(--s5);
     list-style: none;
     padding: 0;
     margin: 0 0 var(--s5);
     font-size: 14px;
     color: var(--muted);
   }
-  /* Node states: known = sage fill + check, learning = caramel outline, planned = dashed muted */
-  .node-mark {
-    display: inline-block;
-    width: 1.2em;
-    text-align: center;
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
   }
+  .lvl-key {
+    font: 400 12px var(--mono);
+  }
+
   .tree {
     list-style: none;
     margin: 0;
@@ -160,37 +211,48 @@ const summary = order.map((s) => ({
   .body h3 {
     font-size: 18px;
   }
-  .body > p {
+  .blurb {
     color: var(--muted);
     font-size: 14px;
-    margin: var(--s1) 0 var(--s4);
+    margin: var(--s1) 0 var(--s3);
   }
   .nodes {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s2);
   }
   .node {
-    padding: var(--s1) 10px;
-    border-radius: var(--r-btn);
-    border: 1px solid transparent;
-    font-size: 14px;
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: var(--s3);
+    align-items: start;
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
   }
-  .node.known {
-    background: var(--sage);
-    color: #1f2420;
-    font-weight: 500;
+  .node .mark {
+    margin-top: 2px;
   }
-  .node.learning {
-    border-color: var(--accent);
-    color: var(--accent);
-    font-weight: 500;
+  .txt {
+    display: grid;
+    gap: 2px;
   }
-  .node.planned {
-    border: 1px dashed var(--line-strong);
+  .planned .name,
+  .paused .name {
+    color: var(--muted);
+  }
+  .lvl {
+    display: inline-block;
+    margin-left: var(--s2);
+    padding: 0 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-chip);
+    font: 400 11px/1.6 var(--mono);
+    color: var(--muted);
+    vertical-align: 1px;
+  }
+  .note {
+    font-size: 13px;
     color: var(--muted);
   }
   @media (max-width: 760px) {
