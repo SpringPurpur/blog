@@ -23,7 +23,7 @@ export const profile = {
   ],
   links: {
     github: 'https://github.com/', // PLACEHOLDER
-    linkedin: 'https://www.linkedin.com/', // PLACEHOLDER
+    linkedin: 'https://www.linkedin.com/in/vaceff-vlad-gabriel',
     email: 'you@example.com', // PLACEHOLDER
     cv: '', // e.g. '/cv.pdf' after putting the file in /public; button hides when empty
   },
