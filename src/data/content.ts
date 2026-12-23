@@ -4,27 +4,26 @@
  */
 
 export const profile = {
-  name: 'Vaceff Vlad', // PLACEHOLDER: confirm spelling
-  role: 'Software engineer, Computer Science graduate',
+  name: 'Vaceff Vlad',
+  role: 'Software engineer, Economic Informatics graduate',
   summary:
-    'I like small systems that are easy to reason about, and I pick the tool after I understand the problem. Open to graduate software, backend and DevOps roles.',
-  heroChips: ['TypeScript', 'Python', 'SQL', 'REST APIs', 'Docker', 'CI pipelines'],
+    'I build systems end to end, from a C packet-capture engine to a native Android app, and I pick the tool after I understand the problem.', // TODO: add the roles you want ("Open to ...")
+  heroChips: ['Kotlin', 'Python', 'C', 'TypeScript', 'SQL', 'Docker'],
   bio: [
-    // PLACEHOLDER: write in your own voice.
-    'I recently finished a Computer Science degree focused on software engineering. I enjoy the part of the job where a vague need turns into something you can draw, build and test.',
-    'At university I gravitated to backend and delivery work: APIs, data models, pipelines. I also care about the last ten percent: the error message that actually helps and the page that works with a keyboard.',
-    'Outside code I write short notes about small things I find interesting.',
+    "I graduated in Economic Informatics at the Bucharest University of Economic Studies (ASE), a degree at the intersection of software engineering and economics, with an overall grade of 9.09 and a 10/10 thesis.",
+    'My thesis, Corvus IDS, is a network intrusion detection system I built solo: a C packet-capture engine, a Python machine-learning layer and a real-time dashboard. I like following a problem all the way from raw data to something a person can read.',
+    "Alongside, I'm building FriendCamp, a privacy-first location-sharing app, and co-founding QuantCode, a CS tutoring platform. In May 2026 my team placed 2nd at the Google Student AI Hackathon.",
   ],
   facts: [
-    { label: 'Degree', value: 'BSc Computer Science, [University]' },
-    { label: 'Location', value: '[City], open to remote or hybrid' },
-    { label: 'Open to', value: 'Graduate software, backend and DevOps roles' },
-    { label: 'Languages', value: '[Native language], English (C1)' },
+    { label: 'Degree', value: 'BSc Economic Informatics, ASE Bucharest (2023 to 2026)' },
+    { label: 'Thesis', value: 'Corvus IDS, graded 10/10' },
+    { label: 'Location', value: '[City], open to remote or hybrid' }, // TODO
+    { label: 'Languages', value: '[Native language], English (level)' }, // TODO
   ],
   links: {
-    github: 'https://github.com/', // PLACEHOLDER
+    github: 'https://github.com/', // TODO: your GitHub profile
     linkedin: 'https://www.linkedin.com/in/vaceff-vlad-gabriel',
-    email: 'you@example.com', // PLACEHOLDER
+    email: 'you@example.com', // TODO
     cv: '', // e.g. '/cv.pdf' after putting the file in /public; button hides when empty
   },
 };
@@ -33,55 +32,58 @@ export type Project = {
   title: string;
   /** Short, shown clamped to 3 lines on the card. */
   blurb: string;
-  /** The one design decision worth mentioning, and what it cost. */
+  /** One design decision or defining approach (shown as "Approach:"). */
   tradeoff: string;
   stack: string[];
   /** e.g. "Solo · Full stack" */
   role: string;
-  /** Link to code or live demo ("View the code"). */
+  /** Link to code or live demo ("View the code"). Hidden when empty. */
   link?: string;
-  /** URL shown in the browser bar of the screenshot frame. */
+  /** Text in the screenshot frame's browser bar (a URL once you have a live one). */
   url: string;
-  /** 16:10 screenshot in /public/projects/, e.g. '/projects/queueless.png'. */
+  /** 16:10 screenshot in /public/projects/, e.g. '/projects/corvus.png'. */
   image?: string;
 };
 
-// PLACEHOLDER: replace with real projects. The deck shows the top three and counts the rest.
+// The deck shows the top three cards and counts the rest.
 export const projects: Project[] = [
   {
-    title: 'QueueLess',
-    blurb: 'Virtual queue for a campus helpdesk. Students see their place live, staff see demand by hour.',
-    tradeoff: 'WebSockets over polling, for live updates at the cost of harder hosting.',
-    stack: ['TypeScript', 'Postgres', 'WebSockets'],
-    role: 'Solo · Full stack',
-    url: 'queueless.example',
-    link: 'https://github.com/',
+    title: 'Corvus IDS',
+    blurb:
+      'Network intrusion detection built solo as my thesis (10/10). A C packet-capture engine feeds an Online Isolation Forest that scores network flows in real time.',
+    tradeoff:
+      'Scores flows against a configurable sensitivity threshold instead of hard-coded signatures. Under 2% false positives and sub-second detection across 11 test scenarios.',
+    stack: ['C', 'Python', 'FastAPI', 'React', 'Docker'],
+    role: 'Solo · Thesis project',
+    url: 'corvus-ids · dashboard',
+    // link: 'https://github.com/<you>/<repo>', // TODO
   },
   {
-    title: 'Project Two',
-    blurb: 'A university or team project. Say what it does and what you personally built.',
-    tradeoff: 'One sentence on a decision you made and what it cost.',
-    stack: ['Python', 'FastAPI', 'Redis'],
-    role: 'Team of 4 · Backend',
-    url: 'project-two.example',
-    link: 'https://github.com/',
+    title: 'FriendCamp',
+    blurb:
+      'A privacy-first location-sharing app for friends, an alternative to Life360. Native Android in Kotlin, with iOS in development, on a Supabase backend.',
+    tradeoff: 'Every architectural decision starts from one question: who controls the data, and when does it disappear.',
+    stack: ['Kotlin', 'Android', 'Supabase'],
+    role: 'Solo · In pilot with friends',
+    url: 'friendcamp · android',
   },
   {
-    title: 'Project Three',
-    blurb: 'Something with a visible UI makes the best screenshot.',
-    tradeoff: 'One sentence on a decision you made and what it cost.',
-    stack: ['Astro', 'CSS', 'GitHub Actions'],
-    role: 'Solo · Frontend',
-    url: 'project-three.example',
-    link: 'https://github.com/',
+    title: 'QuantCode',
+    blurb:
+      'An online platform connecting high school students with CS tutors, with progress tracking for parents and students, homework, tests and exam simulations.',
+    tradeoff: 'Structured progress tracking and exam preparation first; a multi-language bootcamp later. Landing page is live.',
+    stack: ['EdTech', 'Co-founded', 'In development'],
+    role: 'Co-founder',
+    url: 'quantcode · landing page',
   },
   {
-    title: 'Project Four',
-    blurb: 'Systems, embedded, data: whatever shows range.',
-    tradeoff: 'One sentence on a decision you made and what it cost.',
-    stack: ['C', 'Linux', 'Make'],
-    role: 'Coursework',
-    url: 'project-four.example',
+    title: 'Google Student AI Hackathon',
+    blurb:
+      'A social community Android app MVP built with a team of 3 to 4, placing 2nd. Gemini API powers the AI community features.',
+    tradeoff: 'Concept to working demo within the hackathon timeframe, built natively in Kotlin in the Antigravity IDE.',
+    stack: ['Kotlin', 'Gemini API', 'Android'],
+    role: 'Team of 3 to 4 · 2nd place',
+    url: 'hackathon · android mvp',
   },
 ];
 
@@ -99,51 +101,57 @@ export type Branch = {
   items: { name: string; status: SkillStatus }[];
 };
 
-// PLACEHOLDER: adjust honestly; the "planned" nodes are the interesting part.
+// Built from your projects and degree. The "planned" nodes are placeholders: edit them.
 export const skillTree: Branch[] = [
   {
     name: 'Foundations',
-    blurb: 'Where every branch grows from.',
+    blurb: 'From the Economic Informatics curriculum.',
     items: [
-      { name: 'Data structures & algorithms', status: 'known' },
+      { name: 'Software development', status: 'known' },
+      { name: 'Databases', status: 'known' },
       { name: 'Operating systems', status: 'known' },
-      { name: 'Networking', status: 'known' },
-      { name: 'Databases (SQL)', status: 'known' },
-      { name: 'Distributed systems', status: 'learning' },
+      { name: 'Statistics', status: 'known' },
+      { name: 'Computer networks', status: 'known' },
     ],
   },
   {
-    name: 'Building software',
-    blurb: 'Languages are tools; these are the ones in my belt.',
+    name: 'Languages & frameworks',
+    blurb: 'Languages are tools; these are the ones I have shipped with.',
     items: [
-      { name: 'Python', status: 'known' },
-      { name: 'Java', status: 'known' },
-      { name: 'C / C++', status: 'known' },
-      { name: 'TypeScript', status: 'learning' },
-      { name: 'Go', status: 'planned' },
-      { name: 'Rust', status: 'planned' },
+      { name: 'C', status: 'known' },
+      { name: 'Python & FastAPI', status: 'known' },
+      { name: 'Kotlin (Android)', status: 'known' },
+      { name: 'TypeScript & React', status: 'known' },
+      { name: 'Swift (iOS)', status: 'learning' },
+    ],
+  },
+  {
+    name: 'Data & machine learning',
+    blurb: 'Making sense of streams of data.',
+    items: [
+      { name: 'Anomaly detection', status: 'known' },
+      { name: 'Real-time pipelines (WebSocket)', status: 'known' },
+      { name: 'LLM APIs (Gemini, Claude)', status: 'known' },
     ],
   },
   {
     name: 'Shipping & operating',
-    blurb: 'Getting code safely to production and keeping it alive.',
+    blurb: 'Getting code running reliably.',
     items: [
-      { name: 'Git & code review', status: 'known' },
-      { name: 'Linux & shell', status: 'known' },
-      { name: 'Docker', status: 'known' },
+      { name: 'Docker Compose & health checks', status: 'known' },
+      { name: 'Supabase backend', status: 'known' },
+      { name: 'Automated testing', status: 'known' },
       { name: 'GitHub Actions (CI/CD)', status: 'learning' },
       { name: 'Kubernetes', status: 'planned' },
-      { name: 'Terraform', status: 'planned' },
       { name: 'Observability', status: 'planned' },
     ],
   },
   {
-    name: 'Beyond code',
-    blurb: 'The part that makes systems useful.',
+    name: 'Product & business',
+    blurb: 'The economics half of the degree.',
     items: [
-      { name: 'System design', status: 'learning' },
-      { name: 'Testing strategy', status: 'learning' },
-      { name: 'Security basics', status: 'planned' },
+      { name: 'Micro & macroeconomics', status: 'known' },
+      { name: 'Building a product with a co-founder', status: 'learning' },
       { name: 'Technical writing', status: 'learning' },
     ],
   },
@@ -154,53 +162,33 @@ export const philosophy = {
   quote: "I don't have a favourite language. I have a favourite question: what does this project need?",
   body: "Languages and frameworks each make some things cheap and others expensive. I try to choose based on the team, the constraints and how long the thing has to live, and I'm happy to learn the one you already use.",
   cases: [
-    // PLACEHOLDER: opinions are yours to edit. Rendered as "I'd reach for {pick} because {why}".
-    { situation: 'a quick internal tool', pick: 'Python', why: 'it gets a useful version out in a day.' },
-    { situation: 'a shared web app', pick: 'TypeScript', why: 'types keep a growing team honest.' },
-    { situation: 'a busy network service', pick: 'Go', why: 'concurrency and deployment stay simple.' },
+    // Based on what you have built. Edit freely; rendered as "I'd reach for {pick} because {why}".
+    { situation: 'a quick tool or ML prototype', pick: 'Python', why: 'it gets a useful version out in a day.' },
+    { situation: 'a native mobile app', pick: 'Kotlin', why: 'the platform tooling does the heavy lifting.' },
+    { situation: 'packet capture or tight loops', pick: 'C', why: 'I need control over memory and latency.' },
     { situation: 'mostly content', pick: 'Astro', why: 'it ships very little JavaScript.' },
   ],
 };
 
-/** Shown under the heading. Delete once the grades below are your real ones. */
-export const gradesNote = 'Sample data.';
+/** Shown under the heading. */
+export const gradesNote = 'Per-subject grades coming soon.';
 
 export type Subject = { name: string; score: number }; // score out of 10
 export type Year = { label: string; subjects: Subject[] };
 
-// PLACEHOLDER: use your real subjects and grades. Score is /10; stars = score / 2.
+/** Official overall grade for the whole degree. */
+export const OVERALL_GRADE = 9.09;
+
+// TODO: add your real subjects as { name, score } per year. Score is /10; stars = score / 2.
 export const grades: Year[] = [
   {
-    label: 'Year 1',
-    subjects: [
-      { name: 'Calculus', score: 8 },
-      { name: 'Linear Algebra', score: 8.5 },
-      { name: 'Programming Fundamentals', score: 10 },
-      { name: 'Computer Architecture', score: 9 },
-    ],
-  },
-  {
-    label: 'Year 2',
-    subjects: [
-      { name: 'Data Structures & Algorithms', score: 9.5 },
-      { name: 'Databases', score: 9 },
-      { name: 'Operating Systems', score: 8.5 },
-      { name: 'Object-Oriented Programming', score: 10 },
-    ],
-  },
-  {
-    label: 'Year 3',
-    subjects: [
-      { name: 'Computer Networks', score: 9 },
-      { name: 'Software Engineering', score: 9.5 },
-      { name: 'Distributed Systems', score: 8 },
-      { name: 'Bachelor Thesis', score: 10 },
-    ],
+    label: 'Thesis',
+    subjects: [{ name: 'Bachelor thesis: Corvus IDS', score: 10 }],
   },
 ];
 
 export const average = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
-export const overallAverage = average(grades.flatMap((y) => y.subjects.map((s) => s.score)));
+export const overallAverage = OVERALL_GRADE;
 
 export type Scenario = {
   id: string;

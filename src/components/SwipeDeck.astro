@@ -44,7 +44,7 @@ const mono = (t: string) => t.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Bo
                 <h3>{p.title}</h3>
                 <p class="mono-label">{p.role}</p>
                 <p class="blurb">{p.blurb}</p>
-                <p class="trade"><span class="sr-only">Trade-off: </span>Trade-off: {p.tradeoff}</p>
+                <p class="trade">Approach: {p.tradeoff}</p>
                 <ul class="tags">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
                 {p.link && <a class="more" href={p.link} target="_blank" rel="noopener noreferrer">View the code →</a>}
               </div>
