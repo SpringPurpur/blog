@@ -1,5 +1,5 @@
 ---
-import { philosophy } from '../data/content';
+import { philosophy, agentWorkflow } from '../data/content';
 ---
 
 <section class="block" id="tools" aria-labelledby="tools-title">
@@ -19,10 +19,28 @@ import { philosophy } from '../data/content';
             <p class="mono-label">If the project is…</p>
             <h3>{c.situation}</h3>
             <p>I'd reach for <strong>{c.pick}</strong> because {c.why}</p>
+            <p class="cost"><span class="mono-label">Cost</span> {c.cost}</p>
           </li>
         ))
       }
     </ul>
+
+    <div class="agents">
+      <h3 class="agents-title">{agentWorkflow.title}</h3>
+      <p class="agents-lead">{agentWorkflow.lead}</p>
+      <ol class="steps">
+        {
+          agentWorkflow.steps.map((st, i) => (
+            <li>
+              <span class="mono-label">{String(i + 1).padStart(2, '0')}</span>
+              <h4>{st.title}</h4>
+              <p>{st.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="agents-note">{agentWorkflow.note}</p>
+    </div>
   </div>
 </section>
 
@@ -53,27 +71,77 @@ import { philosophy } from '../data/content';
     padding: 0;
     margin: var(--s6) 0 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: var(--s5);
   }
   .cases li {
     border-top: 1px solid var(--accent);
     padding-top: var(--s3);
+    display: grid;
+    gap: var(--s2);
+    align-content: start;
   }
   .cases .mono-label {
     margin-bottom: var(--s1);
   }
   h3 {
     font-size: 18px;
-    margin-bottom: var(--s2);
   }
-  .cases p:last-child {
+  .cases p {
     color: var(--muted);
     font-size: 15px;
   }
   .cases strong {
     color: var(--text);
     font-weight: 600;
+  }
+  .cost .mono-label {
+    margin: 0 var(--s1) 0 0;
+    display: inline;
+  }
+
+  .agents {
+    margin-top: var(--s7);
+    padding-top: var(--s6);
+    border-top: 1px solid var(--line);
+  }
+  .agents-title {
+    font-size: 28px;
+    letter-spacing: -0.01em;
+  }
+  .agents-lead {
+    color: var(--muted);
+    max-width: 60ch;
+    margin-top: var(--s2);
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--s5) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--s5);
+  }
+  .steps li {
+    border-top: 1px solid var(--line-strong);
+    padding-top: var(--s3);
+  }
+  .steps .mono-label {
+    margin-bottom: var(--s1);
+    display: block;
+  }
+  .steps h4 {
+    font-size: 17px;
+    margin: 0 0 var(--s1);
+  }
+  .steps p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .agents-note {
+    margin-top: var(--s5);
+    max-width: 62ch;
+    font-size: 15px;
   }
   @media (max-width: 760px) {
     .head {

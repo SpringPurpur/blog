@@ -7,11 +7,11 @@ export const profile = {
   name: 'Vaceff Vlad',
   role: 'Software engineer, Economic Informatics graduate',
   summary:
-    'I build systems end to end, from a C packet-capture engine to a native Android app, and I pick the tool after I understand the problem.', // TODO: add the roles you want ("Open to ...")
-  heroChips: ['Kotlin', 'Python', 'C', 'TypeScript', 'SQL', 'Docker'],
+    'I build and verify software for systems where correctness, security and compliance matter, from C packet capture to event-driven enterprise services. Open to backend, data, low-level and SAP consulting roles.',
+  heroChips: ['C', 'Python', 'SQL', 'Java', 'TypeScript', 'Docker'],
   bio: [
     "I graduated in Economic Informatics at the Bucharest University of Economic Studies (ASE), a degree at the intersection of software engineering and economics, with an overall grade of 9.09 and a 10/10 thesis. I'm now enrolled in the IT&C Security master's programme at ASE.",
-    'My thesis, Corvus IDS, is a network intrusion detection system I built solo: a C packet-capture engine, a Python machine-learning layer and a real-time dashboard. I like following a problem all the way from raw data to something a person can read.',
+    'My thesis, Corvus IDS, is a network intrusion detection system I built solo: a C packet-capture engine, a Python machine-learning layer and a real-time dashboard. I like following a problem from the machine level up to something a person can read, and I care how systems behave in big, regulated organisations.',
     "Alongside, I'm building FriendCamp, a privacy-first location-sharing app, and co-founding QuantCode, a CS tutoring platform. In May 2026 my team placed 2nd at the Google Student AI Hackathon.",
   ],
   facts: [
@@ -19,6 +19,7 @@ export const profile = {
     { label: 'Master’s', value: 'IT&C Security, ASE Bucharest (enrolled)' },
     { label: 'Thesis', value: 'Corvus IDS, graded 10/10' },
     { label: 'Location', value: 'Bucharest' },
+    { label: 'Open to', value: 'Backend, data analysis, low-level C/C++, SAP consulting' },
     { label: 'Languages', value: '[Native language], English (level)' }, // TODO
   ],
   links: {
@@ -187,6 +188,7 @@ export const skillTree: Branch[] = [
       { name: 'RabbitMQ & event-driven design', status: 'known', level: 'working', note: 'Three services integrated only through events.' },
       { name: 'Databases', status: 'known', level: 'working', note: 'PostgreSQL, MongoDB, SQLite, Oracle.' },
       { name: 'Docker Compose', status: 'known', level: 'working' },
+      { name: 'SAP SD, MM and FI concepts', status: 'known', level: 'foundational', note: 'Modelled as services in the S(o)ap project.' },
       { name: 'ABAP on SAP BTP', status: 'known', level: 'foundational', note: 'Basics completed; no official certificate.' },
       { name: 'GitHub Actions (CI/CD)', status: 'learning' },
     ],
@@ -197,8 +199,16 @@ export const skillTree: Branch[] = [
     items: [
       { name: 'Algebra & calculus', status: 'known', level: 'working', note: 'University level.' },
       { name: 'Statistics & probability', status: 'known', level: 'working' },
+      {
+        name: 'Data analysis & econometrics',
+        status: 'known',
+        level: 'foundational',
+        note: 'Coursework: econometrics, time series, statistical surveys, software for data analysis.',
+      },
       { name: 'Anomaly detection', status: 'known', level: 'working', note: 'Online Isolation Forest in Corvus IDS.' },
       { name: 'LLM APIs (Gemini, Claude)', status: 'known', level: 'working' },
+      { name: 'Local LLMs (Qwen)', status: 'known', level: 'working', note: 'Deployed on my own machine.' },
+      { name: 'AI-assisted development', status: 'known', level: 'working', note: 'Spec, plan, independent review.' },
       {
         name: 'Machine learning from scratch',
         status: 'learning',
@@ -232,14 +242,70 @@ export const skillTree: Branch[] = [
 export const philosophy = {
   title: 'Tools, not tribes',
   quote: "I don't have a favourite language. I have a favourite question: what does this project need?",
-  body: "Languages and frameworks each make some things cheap and others expensive. I try to choose based on the team, the constraints and how long the thing has to live, and I'm happy to learn the one you already use.",
+  body: 'Every tool makes some things cheap and others expensive. I choose by the constraint, name the cost, and learn whatever you already use.',
+  // Rendered as: If the project is... {situation} / I'd reach for {pick} because {why} / Cost: {cost}
   cases: [
-    // Based on what you have built. Edit freely; rendered as "I'd reach for {pick} because {why}".
-    { situation: 'a quick tool or ML prototype', pick: 'Python', why: 'it gets a useful version out in a day.' },
-    { situation: 'a native mobile app', pick: 'Kotlin', why: 'the platform tooling does the heavy lifting.' },
-    { situation: 'packet capture or tight loops', pick: 'C', why: 'I need control over memory and latency.' },
-    { situation: 'mostly content', pick: 'Astro', why: 'it ships very little JavaScript.' },
+    {
+      situation: 'reading network traffic at line rate',
+      pick: 'C',
+      why: 'per-packet latency leaves no room for an interpreter (libpcap, as in Corvus IDS).',
+      cost: 'manual memory management, so it needs heavy testing.',
+    },
+    {
+      situation: 'doing cryptography on the wire',
+      pick: 'C with OpenSSL',
+      why: 'it is the standard, heavily reviewed toolkit behind most TLS.',
+      cost: 'one misused call is a vulnerability, so I use vetted primitives and never write my own.',
+    },
+    {
+      situation: 'running on a microcontroller',
+      pick: 'C',
+      why: 'memory is counted in kilobytes and I need control of the hardware.',
+      cost: 'no safety net. I am learning on simulators first.',
+    },
+    {
+      situation: 'analysis or an ML prototype',
+      pick: 'Python',
+      why: 'it gets a useful result out in a day.',
+      cost: 'speed, which I move to C or CUDA only when measured.',
+    },
+    {
+      situation: 'an integrated business system',
+      pick: 'Java or .NET',
+      why: 'mature ecosystems and long-term support suit systems that must live for years.',
+      cost: 'more ceremony than a script.',
+    },
+    {
+      situation: 'mostly content',
+      pick: 'Astro',
+      why: 'it ships very little JavaScript.',
+      cost: 'not the tool for heavy interactivity.',
+    },
   ],
+};
+
+export const agentWorkflow = {
+  title: 'How I work with AI agents',
+  lead: 'Agents write a lot of code now, so the skill that matters is deciding what to build and proving it is right. This is my process.',
+  steps: [
+    {
+      title: 'Frame the need',
+      text: 'I write down what the solution must do, the candidate technologies and the use cases.',
+    },
+    {
+      title: 'Plan and document',
+      text: 'An agent drafts the architecture and the documentation from that brief.',
+    },
+    {
+      title: 'Independent review',
+      text: 'A separate agent tests and reviews the result, so the code is never graded by the one that wrote it.',
+    },
+    {
+      title: 'Context by folder',
+      text: 'I give agents context through a folder structure instead of open-ended loops. It saves usage and keeps them focused.',
+    },
+  ],
+  note: 'I also run models on my own machine, such as Qwen. My low-level background helps me check what generated code actually does.',
 };
 
 /** Shown under the heading. */
